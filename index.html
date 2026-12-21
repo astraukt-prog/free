@@ -1,97 +1,98 @@
-<!doctype html>
-<html lang="zh-CN">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>coder-app-name</title>
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
-    />
-    <style>
-      /* 内联样式确保主题色立即生效，避免闪烁 */
-      html,
-      body {
-        margin: 0;
-        padding: 0;
-        width: 100%;
-        height: 100%;
-      }
-      html.light,
-      html.light body {
-        background-color: #ffffff !important;
-        color: #000000;
-      }
-      html.dark,
-      html.dark body {
-        background-color: #1a1a1a !important;
-        color: #ffffff;
-      }
-    </style>
-    <script>
-      // 在 React 加载前立即设置主题，避免闪烁
-      (function () {
-        const isInIframe = window.self !== window.top;
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pomodoro Focus</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app">
+        <header>
+            <h1>🍅 Pomodoro Focus</h1>
+            <p class="subtitle">Управляй временем, управляй фокусом</p>
+        </header>
 
-        function applyThemeToDOM(theme) {
-          document.documentElement.classList.remove("light", "dark");
-          document.documentElement.classList.add(theme);
-          document.documentElement.setAttribute("data-theme", theme);
-        }
+        <main>
+            <!-- Режимы -->
+            <div class="modes">
+                <button class="mode-btn active" data-mode="focus">Фокус</button>
+                <button class="mode-btn" data-mode="shortBreak">Короткий перерыв</button>
+                <button class="mode-btn" data-mode="longBreak">Длинный перерыв</button>
+            </div>
 
-        if (isInIframe) {
-          // 监听父窗口主动推送的主题消息
-          window.addEventListener("message", function (event) {
-            if (event.data && typeof event.data.theme === "string") {
-              const theme = event.data.theme;
-              if (theme === "light" || theme === "dark") {
-                applyThemeToDOM(theme);
-              }
-            }
-          });
-        } else {
-          // 非 iframe 环境，使用默认 light 主题
-          applyThemeToDOM("light");
-        }
-      })();
-    </script>
-      <script>
-      (function () {
-        if (window.self === window.top) return;
-        var reported = {};
-        window.addEventListener("error", function (event) {
-          // 资源加载失败的 error 事件没有 message，此处仅上报 JS 运行时错误
-          if (!event || !event.message) return;
-          var key =
-            event.message + "|" + (event.filename || "") + "|" + (event.lineno || 0);
-          if (reported[key]) return; // 相同错误只上报一次，避免渲染循环刷屏
-          reported[key] = true;
-          try {
-            window.parent.postMessage(
-              {
-                type: "sandbox-runtime-error",
-                payload: {
-                  message: String(event.message).slice(0, 500),
-                  filename: event.filename || "",
-                  lineno: event.lineno || 0,
-                  colno: event.colno || 0,
-                  stack:
-                    event.error && event.error.stack
-                      ? String(event.error.stack).slice(0, 2000)
-                      : ""
-                }
-              },
-              "*"
-            );
-          } catch (e) {
-            /* 上报失败不影响页面运行 */
-          }
-        });
-      })();
-    </script>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
+            <!-- Таймер -->
+            <div class="timer-container">
+                <div class="timer-ring">
+                    <svg viewBox="0 0 200 200">
+                        <circle class="ring-bg" cx="100" cy="100" r="90"></circle>
+                        <circle class="ring-progress" cx="100" cy="100" r="90"></circle>
+                    </svg>
+                    <div class="timer-display">
+                        <span class="time" id="timer">25:00</span>
+                        <span class="mode-label" id="modeLabel">Фокус</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Управление -->
+            <div class="controls">
+                <button class="ctrl-btn" id="btnStart" title="Старт">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                </button>
+                <button class="ctrl-btn" id="btnPause" title="Пауза" disabled>
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                </button>
+                <button class="ctrl-btn" id="btnReset" title="Сброс">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.65 6.35A7.958 7.958 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+                </button>
+            </div>
+
+            <!-- Настройки длительности -->
+            <div class="settings">
+                <h3>Длительность (минуты)</h3>
+                <div class="settings-grid">
+                    <div class="setting-item">
+                        <label for="focusDuration">Фокус</label>
+                        <input type="number" id="focusDuration" min="1" max="120" value="25">
+                    </div>
+                    <div class="setting-item">
+                        <label for="shortBreakDuration">Короткий перерыв</label>
+                        <input type="number" id="shortBreakDuration" min="1" max="30" value="5">
+                    </div>
+                    <div class="setting-item">
+                        <label for="longBreakDuration">Длинный перерыв</label>
+                        <input type="number" id="longBreakDuration" min="1" max="60" value="15">
+                    </div>
+                </div>
+                <button class="save-btn" id="btnSaveSettings">Сохранить настройки</button>
+            </div>
+
+            <!-- Статистика -->
+            <div class="stats">
+                <h3>📊 Статистика за сегодня</h3>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <span class="stat-value" id="statSessions">0</span>
+                        <span class="stat-label">Сессий</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value" id="statMinutes">0</span>
+                        <span class="stat-label">Минут фокуса</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value" id="statStreak">0</span>
+                        <span class="stat-label">Серия дней</span>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <p>Данные сохраняются локально в вашем браузере</p>
+        </footer>
+    </div>
+
+    <script type="module" src="app.js"></script>
+</body>
 </html>
